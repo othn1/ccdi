@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Task Rewards</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --soft: #334155;
+      --line: #273449;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --pending: #8b5cf6;
+      --shadow: 0 20px 40px rgba(0,0,0,.28);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: linear-gradient(180deg, #0b1120 0%, #111827 100%); color: var(--text); }
+    body { min-height: 100vh; }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .role-toggle, .tabs {
+      display: inline-flex;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 6px;
+      border-radius: 999px;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+    }
+
+    button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font: inherit;
+      transition: .2s ease;
+    }
+
+    .pill-btn, .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill-btn.active, .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #06111f;
+      box-shadow: 0 10px 25px rgba(56,189,248,.25);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .panel-header h2, .panel-header h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .sidebar-card + .sidebar-card { margin-top: 16px; }
+
+    .stat-big {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 8px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .grid-2, .grid-3, .stats-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #07131d;
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn.warning { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f1300; }
+    .btn.danger { background: linear-gradient(135deg, #fb7185, #ef4444); color: white; }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px dashed rgba(255,255,255,.16); }
+
+    .stack > * + * { margin-top: 14px; }
+
+    .task-list, .submission-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .task-card, .submission-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .task-top, .submission-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .task-title, .submission-title {
+      font-size: 17px;
+      font-weight: 750;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: #dbeafe;
+    }
+
+    .chip.pending { background: rgba(139,92,246,.15); color: #ddd6fe; }
+    .chip.approved { background: rgba(34,197,94,.15); color: #bbf7d0; }
+    .chip.rejected { background: rgba(239,68,68,.15); color: #fecaca; }
+    .chip.scheduled { background: rgba(56,189,248,.16); color: #bae6fd; }
+    .chip.points { background: rgba(250,204,21,.15); color: #fde68a; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+    }
+
+    .camera-wrap {
+      display: grid;
+      gap: 12px;
+    }
+
+    video, canvas, img.preview {
+      width: 100%;
+      background: #020617;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.08);
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.02);
+    }
+
+    .progress-bars {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bar-row { display: grid; gap: 8px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13px; color: #dbeafe; }
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.05);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .ai-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(56,189,248,.1);
+      border: 1px solid rgba(56,189,248,.2);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .small { font-size: 12px; }
+    .hidden { display: none !important; }
+
+    .footer-note {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(250, 204, 21, .08);
+      border: 1px solid rgba(250, 204, 21, .18);
+      color: #fde68a;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1100px) {
+      .layout, .split { grid-template-columns: 1fr; }
+      .stats-grid, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 16px; }
+      .grid-2, .grid-3, .stats-grid { grid-template-columns: 1fr; }
+      .topbar { align-items: stretch; }
+      .role-toggle, .tabs { width: 100%; justify-content: space-between; }
+      .pill-btn, .tab-btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Family Task Rewards</h1>
+        <p>Parent-managed chores, child proof submissions, approvals, points, and weekly progress tracking.</p>
+      </div>
+      <div class="role-toggle" aria-label="Role switcher">
+        <button class="pill-btn active" id="parentRoleBtn">Parent (Admin)</button>
+        <button class="pill-btn" id="childRoleBtn">Child (User)</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="stack">
+        <div class="panel sidebar-card">
+          <div class="panel-header">
+            <h2>Overview</h2>
+            <p>Live status for assignments, approvals, and point accumulation.</p>
+          </div>
+          <div class="panel-body stack">
+            <div class="card">
+              <div class="muted small">Child balance</div>
+              <div class="stat-big" id="pointBalance">0</div>
+              <div class="muted small">Approved points total</div>
+            </div>
+            <div class="card">
+              <div class="muted small">Weekly progress</div>
+              <div class="stat-big" id="weeklyProgressStat">0%</div>
+              <div class="muted small">Approved tasks / scheduled tasks this week</div>
+            </div>
+            <div class="card">
+              <div class="muted small">Pending reviews</div>
+              <div class="stat-big" id="pendingCount">0</div>
+              <div class="muted small">Awaiting parent approval</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel sidebar-card">
+          <div class="panel-header">
+            <h3>Weekly Dashboard</h3>
+            <p>Task completion intensity and accumulated points across the current week.</p>
+          </div>
+          <div class="panel-body">
+            <div class="progress-bars" id="weeklyBars"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <section id="parentPage">
+          <div class="tabs" style="margin-bottom:20px;">
+            <button class="tab-btn active" data-parent-tab="manage">Task Management</button>
+            <button class="tab-btn" data-parent-tab="review">Review Submissions</button>
+            <button class="tab-btn" data-parent-tab="dashboard">Analytics</button>
+          </div>
+
+          <div id="parentManageTab">
+            <div class="split">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Create and Assign Task</h2>
+                  <p>Parents can define task title, schedule, assignee, and point value.</p>
+                </div>
+                <div class="panel-body">
+                  <form id="taskForm" class="stack">
+                    <div class="grid-2">
+                      <div>
+                        <label for="taskTitle">Task Title</label>
+                        <input id="taskTitle" type="text" placeholder="Example: Make the bed" required />
+                      </div>
+                      <div>
+                        <label for="taskPoints">Point Value</label>
+                        <input id="taskPoints" type="number" min="1" max="500" value="10" required />
+                      </div>
+                    </div>
+                    <div class="grid-2">
+                      <div>
+                        <label for="taskSchedule">Schedule</label>
+                        <select id="taskSchedule">
+                          <option value="Today">Today</option>
+                          <option value="Tomorrow">Tomorrow</option>
+                          <option value="This Week">This Week</option>
+                          <option value="Daily">Daily</option>
+                          <option value="Weekend">Weekend</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="taskAssignee">Assign To</label>
+                        <select id="taskAssignee">
+                          <option value="Emma">Emma</option>
+                          <option value="Liam">Liam</option>
+                          <option value="Noah">Noah</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label for="taskDescription">Instructions</label>
+                      <textarea id="taskDescription" placeholder="Describe what counts as complete and what the child should photograph."></textarea>
+                    </div>
+                    <div class="actions">
+                      <button class="btn" type="submit">Create Task</button>
+                      <button class="btn secondary" type="button" id="seedTasksBtn">Load Demo Tasks</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Task Queue</h2>
+                  <p>Scheduled and assigned tasks visible to the child role.</p>
+                </div>
+                <div class="panel-body">
+                  <div class="task-list" id="taskList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="parentReviewTab" class="hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Pending Submission Review</h2>
+                <p>Submissions remain pending until explicitly approved. Approval updates the child’s point balance immediately.</p>
+              </div>
+              <div class="panel-body">
+                <div class="submission-list" id="submissionList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="parentDashboardTab" class="hidden">
+            <div class="stats-grid" style="margin-bottom:20px;">
+              <div class="card">
+                <div class="muted small">Total tasks</div>
+                <div class="stat-big" id="totalTasksStat">0</div>
+              </div>
+              <div class="card">
+                <div class="muted small">Approved tasks</div>
+                <div class="stat-big" id="approvedTasksStat">0</div>
+              </div>
+              <div class="card">
+                <div class="muted small">Pending submissions</div>
+                <div class="stat-big" id="pendingTasksStat">0</div>
+              </div>
+              <div class="card">
+                <div class="muted small">Total approved points</div>
+                <div class="stat-big" id="approvedPointsStat">0</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>This Week Progress</h2>
+                  <p>Completion ratio based on scheduled tasks and approved outcomes.</p>
+                </div>
+                <div class="panel-body" id="analyticsWeekly"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>AI Review Summary</h2>
+                  <p>Photo submissions receive a provisional AI quality rating out of 5.</p>
+                </div>
+                <div class="panel-body" id="aiSummary"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="childPage" class="hidden">
+          <div class="tabs" style="margin-bottom:20px;">
+            <button class="tab-btn active" data-child-tab="tasks">My Tasks</button>
+            <button class="tab-btn" data-child-tab="camera">Camera Proof</button>
+            <button class="tab-btn" data-child-tab="progress">My Progress</button>
+          </div>
+
+          <div id="childTasksTab">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Assigned Tasks</h2>
+                <p>Open tasks with schedule and reward points. Choose a task, capture proof, and submit for review.</p>
+              </div>
+              <div class="panel-body">
+                <div class="task-list" id="childTaskList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="childCameraTab" class="hidden">
+            <div class="split">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Camera Submission</h2>
+                  <p>Use the device camera to capture visual proof. The submission is held for parent approval.</p>
+                </div>
+                <div class="panel-body camera-wrap">
+                  <label for="childTaskSelect">Select Task</label>
+                  <select id="childTaskSelect"></select>
+
+                  <video id="cameraPreview" autoplay playsinline muted></video>
+                  <canvas id="captureCanvas" class="hidden"></canvas>
+                  <img id="capturePreview" class="preview hidden" alt="Captured proof preview" />
+
+                  <div class="actions">
+                    <button class="btn secondary" id="startCameraBtn" type="button">Start Camera</button>
+                    <button class="btn" id="captureBtn" type="button">Capture Photo</button>
+                    <button class="btn warning" id="retakeBtn" type="button">Retake</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Submission Details</h2>
+                  <p>Add a note if needed, then submit. AI scoring is provisional and does not award points until parent approval.</p>
+                </div>
+                <div class="panel-body stack">
+                  <div>
+                    <label for="submissionNote">Note</label>
+                    <textarea id="submissionNote" placeholder="Example: I also cleaned the shelf under the bed."></textarea>
+                  </div>
+                  <div class="actions">
+                    <button class="btn" id="submitProofBtn" type="button">Submit for Approval</button>
+                  </div>
+                  <div class="footer-note">
+                    AI scoring in this prototype is a front-end placeholder. For production, connect this step to a vision-capable model or external review API.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="childProgressTab" class="hidden">
+            <div class="grid-3" style="margin-bottom:20px;">
+              <div class="card">
+                <div class="muted small">My points</div>
+                <div class="stat-big" id="childPointsCard">0</div>
+              </div>
+              <div class="card">
+                <div class="muted small">Approved this week</div>
+                <div class="stat-big" id="childApprovedWeek">0</div>
+              </div>
+              <div class="card">
+                <div class="muted small">Pending review</div>
+                <div class="stat-big" id="childPendingCount">0</div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>My Submission History</h2>
+                <p>Status, score, and points earned from completed tasks.</p>
+              </div>
+              <div class="panel-body">
+                <div class="submission-list" id="childSubmissionHistory"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      role: 'parent',
+      childName: 'Emma',
+      points: 0,
+      tasks: [],
+      submissions: [],
+      stream: null
+    };
+
+    const els = {
+      parentPage: document.getElementById('parentPage'),
+      childPage: document.getElementById('childPage'),
+      parentRoleBtn: document.getElementById('parentRoleBtn'),
+      childRoleBtn: document.getElementById('childRoleBtn'),
+      pointBalance: document.getElementById('pointBalance'),
+      weeklyProgressStat: document.getElementById('weeklyProgressStat'),
+      pendingCount: document.getElementById('pendingCount'),
+      weeklyBars: document.getElementById('weeklyBars'),
+      taskForm: document.getElementById('taskForm'),
+      taskTitle: document.getElementById('taskTitle'),
+      taskPoints: document.getElementById('taskPoints'),
+      taskSchedule: document.getElementById('taskSchedule'),
+      taskAssignee: document.getElementById('taskAssignee'),
+      taskDescription: document.getElementById('taskDescription'),
+      taskList: document.getElementById('taskList'),
+      childTaskList: document.getElementById('childTaskList'),
+      submissionList: document.getElementById('submissionList'),
+      childTaskSelect: document.getElementById('childTaskSelect'),
+      startCameraBtn: document.getElementById('startCameraBtn'),
+      captureBtn: document.getElementById('captureBtn'),
+      retakeBtn: document.getElementById('retakeBtn'),
+      submitProofBtn: document.getElementById('submitProofBtn'),
+      cameraPreview: document.getElementById('cameraPreview'),
+      captureCanvas: document.getElementById('captureCanvas'),
+      capturePreview: document.getElementById('capturePreview'),
+      submissionNote: document.getElementById('submissionNote'),
+      childSubmissionHistory: document.getElementById('childSubmissionHistory'),
+      totalTasksStat: document.getElementById('totalTasksStat'),
+      approvedTasksStat: document.getElementById('approvedTasksStat'),
+      pendingTasksStat: document.getElementById('pendingTasksStat'),
+      approvedPointsStat: document.getElementById('approvedPointsStat'),
+      analyticsWeekly: document.getElementById('analyticsWeekly'),
+      aiSummary: document.getElementById('aiSummary'),
+      childPointsCard: document.getElementById('childPointsCard'),
+      childApprovedWeek: document.getElementById('childApprovedWeek'),
+      childPendingCount: document.getElementById('childPendingCount'),
+      seedTasksBtn: document.getElementById('seedTasksBtn')
+    };
+
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    let capturedImage = null;
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function todayLabel() {
+      return new Date().toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str = '') {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function inferAIMockScore(task, note) {
+      const text = `${task.title} ${task.description || ''} ${note || ''}`.toLowerCase();
+      let score = 3.2;
+      if (text.includes('clean') || text.includes('organize')) score += 0.6;
+      if (text.includes('bed') || text.includes('desk')) score += 0.4;
+      if ((note || '').trim().length > 12) score += 0.3;
+      if (capturedImage) score += 0.5;
+      return Math.min(5, Math.max(1, Number(score.toFixed(1))));
+    }
+
+    function setRole(role) {
+      state.role = role;
+      const isParent = role === 'parent';
+      els.parentPage.classList.toggle('hidden', !isParent);
+      els.childPage.classList.toggle('hidden', isParent);
+      els.parentRoleBtn.classList.toggle('active', isParent);
+      els.childRoleBtn.classList.toggle('active', !isParent);
+    }
+
+    function switchTab(group, tab) {
+      document.querySelectorAll(`[data-${group}-tab]`).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset[`${group}Tab`] === tab);
+      });
+      document.querySelectorAll(`#${group === 'parent' ? 'parentPage' : 'childPage'} > div[id$='Tab'], #${group === 'parent' ? 'parentPage' : 'childPage'} section, #${group === 'parent' ? 'parentPage' : 'childPage'} div[id^='${group}']`);
+    }
+
+    function renderTasks() {
+      if (!state.tasks.length) {
+        const empty = `<div class="empty">No tasks yet. Create a task or load demo data.</div>`;
+        els.taskList.innerHTML = empty;
+        els.childTaskList.innerHTML = empty;
+        els.childTaskSelect.innerHTML = '<option value="">No tasks available</option>';
+        return;
+      }
+
+      els.taskList.innerHTML = state.tasks.map(task => `
+        <div class="task-card">
+          <div class="task-top">
+            <div>
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="muted small">${escapeHtml(task.description || 'No extra instructions')}</div>
+              <div class="meta">
+                <span class="chip scheduled">${escapeHtml(task.schedule)}</span>
+                <span class="chip points">${task.points} pts</span>
+                <span class="chip">Assigned to ${escapeHtml(task.assignee)}</span>
+              </div>
+            </div>
+            <button class="btn danger" onclick="deleteTask('${task.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      els.childTaskList.innerHTML = state.tasks.map(task => {
+        const latest = [...state.submissions].reverse().find(s => s.taskId === task.id);
+        const statusChip = latest ? `<span class="chip ${latest.status}">${latest.status}</span>` : '<span class="chip">Not submitted</span>';
+        return `
+          <div class="task-card">
+            <div class="task-top">
+              <div>
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <div class="muted small">${escapeHtml(task.description || 'No extra instructions')}</div>
+                <div class="meta">
+                  <span class="chip scheduled">${escapeHtml(task.schedule)}</span>
+                  <span class="chip points">${task.points} pts</span>
+                  ${statusChip}
+                </div>
+              </div>
+              <button class="btn secondary" onclick="openCameraForTask('${task.id}')">Submit Proof</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      els.childTaskSelect.innerHTML = state.tasks.map(task => `<option value="${task.id}">${escapeHtml(task.title)} - ${task.points} pts</option>`).join('');
+    }
+
+    function renderSubmissions() {
+      const pending = state.submissions.filter(s => s.status === 'pending');
+      if (!pending.length) {
+        els.submissionList.innerHTML = '<div class="empty">No pending submissions.</div>';
+      } else {
+        els.submissionList.innerHTML = pending.map(sub => {
+          const task = state.tasks.find(t => t.id === sub.taskId) || { title: 'Unknown task', points: 0 };
+          return `
+            <div class="submission-card">
+              <div class="submission-top">
+                <div>
+                  <div class="submission-title">${escapeHtml(task.title)}</div>
+                  <div class="meta">
+                    <span class="chip pending">Pending</span>
+                    <span class="chip points">${task.points} pts</span>
+                    <span class="chip">${escapeHtml(sub.childName)}</span>
+                    <span class="chip">${new Date(sub.createdAt).toLocaleString()}</span>
+                  </div>
+                </div>
+                <div class="ai-score">AI score: ${sub.aiScore}/5</div>
+              </div>
+              <div style="margin-top:14px;" class="muted">${escapeHtml(sub.note || 'No note added.')}</div>
+              ${sub.imageData ? `<img class="preview" style="margin-top:14px;" src="${sub.imageData}" alt="Task proof" />` : ''}
+              <div class="actions">
+                <button class="btn" onclick="approveSubmission('${sub.id}')">Approve</button>
+                <button class="btn danger" onclick="rejectSubmission('${sub.id}')">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (!state.submissions.length) {
+        els.childSubmissionHistory.innerHTML = '<div class="empty">No submissions yet.</div>';
+      } else {
+        els.childSubmissionHistory.innerHTML = [...state.submissions].reverse().map(sub => {
+          const task = state.tasks.find(t => t.id === sub.taskId) || { title: 'Unknown task', points: 0 };
+          const earned = sub.status === 'approved' ? task.points : 0;
+          return `
+            <div class="submission-card">
+              <div class="submission-top">
+                <div>
+                  <div class="submission-title">${escapeHtml(task.title)}</div>
+                  <div class="meta">
+                    <span class="chip ${sub.status}">${sub.status}</span>
+                    <span class="chip">AI ${sub.aiScore}/5</span>
+                    <span class="chip">Earned ${earned} pts</span>
+                    <span class="chip">${new Date(sub.createdAt).toLocaleDateString()}</span>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:14px;" class="muted">${escapeHtml(sub.note || 'No note added.')}</div>
+              ${sub.imageData ? `<img class="preview" style="margin-top:14px;" src="${sub.imageData}" alt="Task proof" />` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderStats() {
+      const approvedSubs = state.submissions.filter(s => s.status === 'approved');
+      const pendingSubs = state.submissions.filter(s => s.status === 'pending');
+      const approvedPoints = approvedSubs.reduce((sum, sub) => {
+        const task = state.tasks.find(t => t.id === sub.taskId);
+        return sum + (task ? task.points : 0);
+      }, 0);
+      state.points = approvedPoints;
+
+      const weeklyScheduled = state.tasks.length;
+      const weeklyApproved = approvedSubs.length;
+      const weeklyProgress = weeklyScheduled ? Math.round((weeklyApproved / weeklyScheduled) * 100) : 0;
+
+      els.pointBalance.textContent = state.points;
+      els.weeklyProgressStat.textContent = `${weeklyProgress}%`;
+      els.pendingCount.textContent = pendingSubs.length;
+      els.totalTasksStat.textContent = state.tasks.length;
+      els.approvedTasksStat.textContent = approvedSubs.length;
+      els.pendingTasksStat.textContent = pendingSubs.length;
+      els.approvedPointsStat.textContent = approvedPoints;
+      els.childPointsCard.textContent = state.points;
+      els.childApprovedWeek.textContent = weeklyApproved;
+      els.childPendingCount.textContent = pendingSubs.length;
+
+      const weeklyData = days.map((day, index) => {
+        const approved = approvedSubs.filter((_, i) => i % 7 === index).length;
+        const value = Math.min(100, approved * 25);
+        return { day, approved, value };
+      });
+
+      els.weeklyBars.innerHTML = weeklyData.map(item => `
+        <div class="bar-row">
+          <div class="bar-top"><span>${item.day}</span><span>${item.approved} approved</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${item.value}%"></div></div>
+        </div>
+      `).join('');
+
+      els.analyticsWeekly.innerHTML = `
+        <div class="card">
+          <div class="muted small">Current weekly completion</div>
+          <div class="stat-big">${weeklyProgress}%</div>
+          <div class="muted small" style="margin-top:8px;">${weeklyApproved} approved out of ${weeklyScheduled} scheduled tasks</div>
+        </div>
+        <div style="height:16px"></div>
+        ${els.weeklyBars.innerHTML}
+      `;
+
+      const avgAI = state.submissions.length ? (state.submissions.reduce((s, x) => s + x.aiScore, 0) / state.submissions.length).toFixed(1) : '0.0';
+      const top = state.submissions.filter(s => s.aiScore >= 4).length;
+      els.aiSummary.innerHTML = `
+        <div class="card stack">
+          <div>
+            <div class="muted small">Average AI score</div>
+            <div class="stat-big">${avgAI}/5</div>
+          </div>
+          <div>
+            <div class="muted small">Strong submissions</div>
+            <div class="stat-big">${top}</div>
+            <div class="muted small">AI score of 4.0 or above</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function refresh() {
+      renderTasks();
+      renderSubmissions();
+      renderStats();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      state.submissions = state.submissions.filter(s => s.taskId !== id);
+      refresh();
+    }
+
+    function approveSubmission(id) {
+      const submission = state.submissions.find(s => s.id === id);
+      if (!submission) return;
+      submission.status = 'approved';
+      submission.reviewedAt = nowISO();
+      refresh();
+      alert('Submission approved. Child point balance updated immediately.');
+    }
+
+    function rejectSubmission(id) {
+      const submission = state.submissions.find(s => s.id === id);
+      if (!submission) return;
+      submission.status = 'rejected';
+      submission.reviewedAt = nowISO();
+      refresh();
+    }
+
+    function openCameraForTask(taskId) {
+      setRole('child');
+      activateChildTab('camera');
+      els.childTaskSelect.value = taskId;
+    }
+
+    async function startCamera() {
+      try {
+        if (state.stream) stopCamera();
+        state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        els.cameraPreview.srcObject = state.stream;
+      } catch (error) {
+        alert('Camera access was not available. Use a secure browser context and allow camera permissions.');
+      }
+    }
+
+    function stopCamera() {
+      if (!state.stream) return;
+      state.stream.getTracks().forEach(track => track.stop());
+      state.stream = null;
+      els.cameraPreview.srcObject = null;
+    }
+
+    function capturePhoto() {
+      if (!state.stream) {
+        alert('Start the camera first.');
+        return;
+      }
+      const video = els.cameraPreview;
+      const canvas = els.captureCanvas;
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      capturedImage = canvas.toDataURL('image/png');
+      els.capturePreview.src = capturedImage;
+      els.capturePreview.classList.remove('hidden');
+    }
+
+    function retakePhoto() {
+      capturedImage = null;
+      els.capturePreview.src = '';
+      els.capturePreview.classList.add('hidden');
+    }
+
+    function submitProof() {
+      const taskId = els.childTaskSelect.value;
+      const note = els.submissionNote.value.trim();
+      if (!taskId) {
+        alert('Select a task first.');
+        return;
+      }
+      if (!capturedImage) {
+        alert('Capture a photo before submitting.');
+        return;
+      }
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) {
+        alert('Task not found.');
+        return;
+      }
+
+      const submission = {
+        id: uid(),
+        taskId,
+        childName: state.childName,
+        note,
+        imageData: capturedImage,
+        aiScore: inferAIMockScore(task, note),
+        status: 'pending',
+        createdAt: nowISO()
+      };
+      state.submissions.push(submission);
+      els.submissionNote.value = '';
+      retakePhoto();
+      refresh();
+      alert('Proof submitted. It is now pending parent approval.');
+    }
+
+    function addTask(task) {
+      state.tasks.unshift(task);
+      refresh();
+    }
+
+    function seedDemoTasks() {
+      const sample = [
+        {
+          id: uid(),
+          title: 'Make the bed',
+          points: 10,
+          schedule: 'Today',
+          assignee: 'Emma',
+          description: 'Straighten blanket, arrange pillows, and clear items from the bed.'
+        },
+        {
+          id: uid(),
+          title: 'Organize study desk',
+          points: 20,
+          schedule: 'This Week',
+          assignee: 'Emma',
+          description: 'Place books neatly, remove trash, and wipe visible dust.'
+        },
+        {
+          id: uid(),
+          title: 'Water indoor plants',
+          points: 8,
+          schedule: 'Tomorrow',
+          assignee: 'Emma',
+          description: 'Water all marked indoor plants and photograph the watering can near the plants.'
+        }
+      ];
+      state.tasks = [...sample, ...state.tasks];
+      refresh();
+    }
+
+    function activateParentTab(tab) {
+      document.querySelectorAll('[data-parent-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.parentTab === tab));
+      document.getElementById('parentManageTab').classList.toggle('hidden', tab !== 'manage');
+      document.getElementById('parentReviewTab').classList.toggle('hidden', tab !== 'review');
+      document.getElementById('parentDashboardTab').classList.toggle('hidden', tab !== 'dashboard');
+    }
+
+    function activateChildTab(tab) {
+      document.querySelectorAll('[data-child-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.childTab === tab));
+      document.getElementById('childTasksTab').classList.toggle('hidden', tab !== 'tasks');
+      document.getElementById('childCameraTab').classList.toggle('hidden', tab !== 'camera');
+      document.getElementById('childProgressTab').classList.toggle('hidden', tab !== 'progress');
+    }
+
+    els.parentRoleBtn.addEventListener('click', () => setRole('parent'));
+    els.childRoleBtn.addEventListener('click', () => setRole('child'));
+
+    document.querySelectorAll('[data-parent-tab]').forEach(btn => {
+      btn.addEventListener('click', () => activateParentTab(btn.dataset.parentTab));
+    });
+
+    document.querySelectorAll('[data-child-tab]').forEach(btn => {
+      btn.addEventListener('click', () => activateChildTab(btn.dataset.childTab));
+    });
+
+    els.taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = els.taskTitle.value.trim();
+      const points = Number(els.taskPoints.value);
+      const schedule = els.taskSchedule.value;
+      const assignee = els.taskAssignee.value;
+      const description = els.taskDescription.value.trim();
+
+      if (!title || !points || points < 1) return;
+
+      addTask({ id: uid(), title, points, schedule, assignee, description });
+      els.taskForm.reset();
+      els.taskPoints.value = 10;
+      els.taskSchedule.value = 'Today';
+      els.taskAssignee.value = 'Emma';
+    });
+
+    els.seedTasksBtn.addEventListener('click', seedDemoTasks);
+    els.startCameraBtn.addEventListener('click', startCamera);
+    els.captureBtn.addEventListener('click', capturePhoto);
+    els.retakeBtn.addEventListener('click', retakePhoto);
+    els.submitProofBtn.addEventListener('click', submitProof);
+
+    window.deleteTask = deleteTask;
+    window.approveSubmission = approveSubmission;
+    window.rejectSubmission = rejectSubmission;
+    window.openCameraForTask = openCameraForTask;
+
+    seedDemoTasks();
+    activateParentTab('manage');
+    activateChildTab('tasks');
+    refresh();
+
+    window.addEventListener('beforeunload', stopCamera);
+  </script>
+</body>
+</html>
